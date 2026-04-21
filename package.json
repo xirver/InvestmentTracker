@@ -1,0 +1,19 @@
+{
+  "name": "investment-tracker",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently \"node server/index.js\" \"npm run dev --prefix client\"",
+    "server": "node server/index.js",
+    "client": "npm run dev --prefix client"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.3",
+    "yahoo-finance2": "^3.14.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

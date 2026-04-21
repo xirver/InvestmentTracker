@@ -1,0 +1,12 @@
+services:
+  investment-tracker:
+    build: .
+    container_name: investment-tracker
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=cambia-questa-stringa-segreta
+    restart: unless-stopped
