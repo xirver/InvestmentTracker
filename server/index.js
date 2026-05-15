@@ -174,23 +174,27 @@ app.put('/api/preferences', authMiddleware, (req, res) => {
 
 async function fetchPrice(symbol, preferredExchange, instrumentType, cachedYahooSymbol) {
   const candidates = [];
+  const add = (t) => { if (t && !candidates.includes(t)) candidates.push(t); };
+
   if (instrumentType === 'Crypto') {
-    candidates.push(symbol + '-EUR');
-    candidates.push(symbol + '-USD');
-    if (cachedYahooSymbol && cachedYahooSymbol.endsWith('-EUR') && !candidates.includes(cachedYahooSymbol)) {
-      candidates.unshift(cachedYahooSymbol);
-    }
+    add(symbol + '-EUR');
+    add(symbol + '-USD');
+    if (cachedYahooSymbol && cachedYahooSymbol.endsWith('-EUR')) candidates.unshift(cachedYahooSymbol);
   } else {
-    if (cachedYahooSymbol) candidates.push(cachedYahooSymbol);
-    if (preferredExchange && preferredExchange !== 'US' && !candidates.includes(symbol + preferredExchange)) {
-      candidates.push(symbol + preferredExchange);
-    }
-    if (preferredExchange === 'US' && !candidates.includes(symbol)) {
-      candidates.push(symbol);
-    }
+    if (cachedYahooSymbol) add(cachedYahooSymbol);
+
+    // Se il simbolo contiene già un suffisso (es. AGGH.MI), provalo direttamente
+    // e ricava anche il simbolo base per esplorare tutte le borse
+    const baseSymbol = symbol.includes('.') ? symbol.split('.')[0] : symbol;
+
+    if (preferredExchange && preferredExchange !== 'US') add(baseSymbol + preferredExchange);
+    if (preferredExchange === 'US') add(baseSymbol);
+
+    // Se il simbolo ha già un suffisso, ha priorità massima
+    if (symbol !== baseSymbol) add(symbol);
+
     for (const sfx of ['', '.DE', '.MI', '.AS', '.L', '.PA']) {
-      const t = symbol + sfx;
-      if (!candidates.includes(t)) candidates.push(t);
+      add(baseSymbol + sfx);
     }
   }
 
@@ -209,6 +213,14 @@ async function fetchPrice(symbol, preferredExchange, instrumentType, cachedYahoo
   }
   return null;
 }
+
+app.get('/api/prices/quote', authMiddleware, async (req, res) => {
+  const { symbol } = req.query;
+  if (!symbol) return res.status(400).json({ error: 'symbol obbligatorio' });
+  const result = await fetchPrice(symbol.toUpperCase(), null, null);
+  if (result) res.json(result);
+  else res.status(404).json({ error: 'Simbolo non trovato' });
+});
 
 app.post('/api/prices/refresh', authMiddleware, async (req, res) => {
   const db = readDB(req.userId);

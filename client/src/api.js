@@ -87,6 +87,10 @@ export async function refreshPrices() {
   return apiFetch(`${BASE}/prices/refresh`, { method: 'POST' });
 }
 
+export async function fetchQuote(symbol) {
+  return apiFetch(`/api/prices/quote?symbol=${encodeURIComponent(symbol)}`);
+}
+
 export async function updateAssetPrice(symbol, price, name, yahooSymbol) {
   return apiFetch(`${BASE}/assets/${encodeURIComponent(symbol)}/price`, {
     method: 'PUT',
