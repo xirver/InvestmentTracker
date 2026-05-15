@@ -74,6 +74,10 @@ export default function Portfolio({ data, loading, preferences, onRefresh }) {
 
   const hiddenCount = hiddenSet.size;
 
+  // Base per il peso: valore attuale se disponibile, altrimenti pureCost
+  const weightBase = visibleHoldings.reduce((s, h) => s + (h.currentValue ?? h.pureCost), 0);
+  const weightOf = (h) => weightBase > 0 ? ((h.currentValue ?? h.pureCost) / weightBase) * 100 : null;
+
   // ── Preferences helpers ──
   const updatePrefs = (patch) => savePreferences({ ...preferences, ...patch });
 
@@ -221,6 +225,7 @@ export default function Portfolio({ data, loading, preferences, onRefresh }) {
                   <th style={{ textAlign: 'right' }}>Costo Reale</th>
                   <th style={{ textAlign: 'right' }}>Prezzo Attuale</th>
                   <th style={{ textAlign: 'right' }}>Valore</th>
+                  <th style={{ textAlign: 'right' }}>Peso</th>
                   <th style={{ textAlign: 'right' }}>P&L</th>
                   <th>Aggiornato</th>
                   <th style={{ width: 60 }}></th>
@@ -279,6 +284,18 @@ export default function Portfolio({ data, loading, preferences, onRefresh }) {
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>
                         {h.currentValue != null ? formatEUR(h.currentValue) : <span className="text-muted">—</span>}
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        {!hidden && weightOf(h) != null ? (
+                          <div>
+                            <div style={{ fontWeight: 600, color: 'var(--accent)' }}>
+                              {weightOf(h).toFixed(1)}%
+                            </div>
+                            <div style={{ height: 4, background: 'var(--surface2)', borderRadius: 999, marginTop: 4, width: 48, marginLeft: 'auto' }}>
+                              <div style={{ height: '100%', width: `${Math.min(100, weightOf(h))}%`, background: 'var(--accent)', borderRadius: 999 }} />
+                            </div>
+                          </div>
+                        ) : <span className="text-muted">—</span>}
                       </td>
                       <PlCell value={h.plEur} pct={h.plPct} />
                       <td className="text-muted" style={{ fontSize: 12 }}>

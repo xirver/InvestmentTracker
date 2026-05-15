@@ -6,6 +6,7 @@ import Transactions from './components/Transactions';
 import Portfolio from './components/Portfolio';
 import Simulator from './components/Simulator';
 import CryptoPortfolio from './components/CryptoPortfolio';
+import Strategy from './components/Strategy';
 import Login from './components/Login';
 import { getPortfolio, isAuthenticated, logout, getSavedUsername } from './api';
 
@@ -15,6 +16,16 @@ export default function App() {
   const [data, setData]       = useState({ transactions: [], assets: {}, preferences: { assetOrder: [], hiddenAssets: [] } });
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => localStorage.getItem('sidebar_collapsed') === 'true'
+  );
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed(prev => {
+      localStorage.setItem('sidebar_collapsed', String(!prev));
+      return !prev;
+    });
+  };
 
   const refresh = async () => {
     if (!isAuthenticated()) return;
@@ -66,8 +77,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="app">
-        <Navbar username={username} onLogout={handleLogout} />
-        <main className="main">
+        <Navbar username={username} onLogout={handleLogout} collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
+        <main className={`main${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
           {error ? (
             <div className="empty-state">
               <div className="empty-icon">⚠️</div>
@@ -80,6 +91,7 @@ export default function App() {
               <Route path="/portfolio" element={<Portfolio data={data} loading={loading} preferences={data.preferences} onRefresh={refresh} />} />
               <Route path="/crypto" element={<CryptoPortfolio data={data} loading={loading} onRefresh={refresh} />} />
               <Route path="/simulator" element={<Simulator />} />
+              <Route path="/strategy" element={<Strategy data={data} loading={loading} preferences={data.preferences} onRefresh={refresh} />} />
             </Routes>
           )}
         </main>

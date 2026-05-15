@@ -264,9 +264,11 @@ export default function Dashboard({ data, loading, preferences, onRefresh }) {
   const hasData = transactions.length > 0;
   const hasPrices = totalCurrentValue != null;
 
+  const pieTotal = holdings.reduce((s, h) => s + (h.currentValue ?? h.totalCost), 0);
   const pieData = holdings.map(h => ({
     name: h.symbol,
     value: h.currentValue ?? h.totalCost,
+    pct: pieTotal > 0 ? ((h.currentValue ?? h.totalCost) / pieTotal) * 100 : 0,
   }));
 
   return (
@@ -358,9 +360,13 @@ export default function Dashboard({ data, loading, preferences, onRefresh }) {
                         <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(v) => formatEUR(v)} contentStyle={{
-                      background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8,
-                    }} />
+                    <Tooltip
+                      formatter={(v, name, props) => [
+                        `${formatEUR(v)}  (${props.payload.pct.toFixed(1)}%)`,
+                        name,
+                      ]}
+                      contentStyle={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8 }}
+                    />
                     <Legend iconType="circle" iconSize={9} wrapperStyle={{ fontSize: 12, color: 'var(--muted)' }} />
                   </PieChart>
                 </ResponsiveContainer>

@@ -25,7 +25,7 @@ export default function PriceModal({ asset, assetData, onClose, onSaved }) {
 
   return (
     <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="modal" style={{ width: 400 }}>
+      <div className="modal">
         <div className="modal-title">Aggiorna Prezzo</div>
         <div style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 18 }}>
           {asset.name} <span style={{ color: 'var(--accent)' }}>({asset.symbol})</span>

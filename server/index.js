@@ -172,12 +172,16 @@ app.put('/api/preferences', authMiddleware, (req, res) => {
 
 // ── Price fetch ────────────────────────────────────────────────────────────
 
-async function fetchPrice(symbol, preferredExchange, instrumentType) {
+async function fetchPrice(symbol, preferredExchange, instrumentType, cachedYahooSymbol) {
   const candidates = [];
   if (instrumentType === 'Crypto') {
     candidates.push(symbol + '-EUR');
     candidates.push(symbol + '-USD');
+    if (cachedYahooSymbol && cachedYahooSymbol.endsWith('-EUR') && !candidates.includes(cachedYahooSymbol)) {
+      candidates.unshift(cachedYahooSymbol);
+    }
   } else {
+    if (cachedYahooSymbol) candidates.push(cachedYahooSymbol);
     if (preferredExchange && preferredExchange !== 'US' && !candidates.includes(symbol + preferredExchange)) {
       candidates.push(symbol + preferredExchange);
     }
@@ -221,7 +225,7 @@ app.post('/api/prices/refresh', authMiddleware, async (req, res) => {
   const failed = [];
 
   for (const symbol of symbols) {
-    const result = await fetchPrice(symbol, exchangeBySymbol[symbol], instrumentTypeBySymbol[symbol]);
+    const result = await fetchPrice(symbol, exchangeBySymbol[symbol], instrumentTypeBySymbol[symbol], db.assets[symbol]?.yahooSymbol);
     if (result) {
       db.assets[symbol] = {
         ...db.assets[symbol],
